@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Judge')}"></head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container-fluid">
+    <span class="navbar-brand fw-bold" th:text="${isAdmin} ? 'Review Submissions' : 'Judge Dashboard'">Judge Dashboard</span>
+    <span class="navbar-text me-3">Welcome, <strong th:text="${me.fullName}">Judge</strong></span>
+    <div class="d-flex gap-2">
+        <a th:if="${isAdmin}" th:href="@{/admin}" class="btn btn-sm">Admin</a>
+        <a th:href="@{/leaderboard}" class="btn btn-sm">Leaderboard</a>
+        <form th:action="@{/logout}" method="post" class="d-inline"><button type="submit" class="btn btn-sm">Logout</button></form>
+    </div>
+</div></nav>
+<div class="container-fluid mt-4 mb-5">
+    <div th:replace="~{fragments :: alerts}"></div>
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Submissions</h6><h1 class="display-4 mb-0" th:text="${#lists.size(subs)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Reviewed by you</h6><h1 class="display-4 mb-0" th:text="${mine}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Still to review</h6><h1 class="display-4 mb-0" th:text="${#lists.size(subs) - mine}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Max score</h6><h1 class="display-4 mb-0">40</h1></div></div></div>
+    </div>
+    <div class="card" th:if="${#lists.isEmpty(subs)}"><div class="card-body"><h5>No projects yet</h5><p class="mb-0 text-muted">Teams appear here as soon as their leader submits a project.</p></div></div>
+    <div class="row">
+        <div class="col-lg-6 mb-4" th:each="s : ${subs}">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${s.title}">Project</span>
+                    <span class="badge" th:classappend="${s.reviewedByMe} ? 'bg-success' : 'bg-warning'" th:text="${s.reviewedByMe} ? 'Reviewed' : 'To review'">To review</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong th:text="${s.teamName}">Team</strong> &middot; led by <span th:text="${s.leaderName}">Leader</span> &middot; <span th:text="${s.teamSize} + ' people'">2 people</span></p>
+                    <p class="text-muted" th:text="${s.description}"></p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <a class="btn btn-sm btn-primary" th:href="${s.liveLink}" target="_blank" rel="noopener noreferrer">Open live project</a>
+                        <a class="btn btn-sm" th:if="${s.demoUrl != null and !s.demoUrl.isEmpty()}" th:href="${s.demoLink}" target="_blank" rel="noopener noreferrer">Watch demo</a>
+                        <a class="btn btn-sm" th:if="${s.repoUrl != null and !s.repoUrl.isEmpty()}" th:href="${s.repoLink}" target="_blank" rel="noopener noreferrer">View code</a>
+                    </div>
+                    <form th:action="@{/judge/review}" method="post">
+                        <input type="hidden" name="submissionId" th:value="${s.id}">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6 col-md-3"><label class="form-label" th:for="'i' + ${s.id}">Innovation</label><input class="form-control" th:id="'i' + ${s.id}" name="innovation" type="number" min="1" max="10" required th:value="${s.mine != null} ? ${s.mine.innovation}"></div>
+                            <div class="col-6 col-md-3"><label class="form-label" th:for="'t' + ${s.id}">Technical</label><input class="form-control" th:id="'t' + ${s.id}" name="technical" type="number" min="1" max="10" required th:value="${s.mine != null} ? ${s.mine.technical}"></div>
+                            <div class="col-6 col-md-3"><label class="form-label" th:for="'d' + ${s.id}">Design</label><input class="form-control" th:id="'d' + ${s.id}" name="design" type="number" min="1" max="10" required th:value="${s.mine != null} ? ${s.mine.design}"></div>
+                            <div class="col-6 col-md-3"><label class="form-label" th:for="'m' + ${s.id}">Impact</label><input class="form-control" th:id="'m' + ${s.id}" name="impact" type="number" min="1" max="10" required th:value="${s.mine != null} ? ${s.mine.impact}"></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" th:for="'c' + ${s.id}">Feedback for the team</label><textarea class="form-control" th:id="'c' + ${s.id}" name="comments" rows="2" th:text="${s.mine != null} ? ${s.mine.comments}"></textarea></div>
+                        <button type="submit" class="btn btn-success w-100" th:text="${s.reviewedByMe} ? 'Update my scores' : 'Save my scores'">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

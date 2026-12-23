@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container-fluid">
+    <span class="navbar-brand fw-bold">Admin Dashboard</span>
+    <span class="navbar-text me-3">Welcome, <strong th:text="${me.fullName}">Admin</strong></span>
+    <div class="d-flex gap-2">
+        <a th:href="@{/judge}" class="btn btn-sm">Review projects</a>
+        <a th:href="@{/leaderboard}" class="btn btn-sm">Leaderboard</a>
+        <form th:action="@{/logout}" method="post" class="d-inline"><button type="submit" class="btn btn-sm">Logout</button></form>
+    </div>
+</div></nav>
+
+<div class="container-fluid mt-4 mb-5">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Total tasks</h6><h1 class="display-4 mb-0" th:text="${#lists.size(tasks)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Total users</h6><h1 class="display-4 mb-0" th:text="${#lists.size(users)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Teams</h6><h1 class="display-4 mb-0" th:text="${#lists.size(teams)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Team members</h6><h1 class="display-4 mb-0" th:text="${#lists.size(members)}">0</h1></div></div></div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center"><span>Hackathon leaderboard</span><a th:href="@{/judge}" class="btn btn-sm">Review projects</a></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Rank</th><th>Team</th><th>Project</th><th>Avg score /40</th><th>Reviews</th><th>Links</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(board)}"><td colspan="6" class="text-center py-3">No submissions yet. Team leaders submit from their dashboard.</td></tr>
+                <tr th:each="b, it : ${board}">
+                    <td><strong th:text="${b.reviews > 0} ? ${it.count} : '-'">1</strong></td>
+                    <td th:text="${b.teamName}">Team</td>
+                    <td th:text="${b.title}">Project</td>
+                    <td th:text="${b.reviews > 0} ? ${@ui.score(b.avg)} : 'Not scored'">0</td>
+                    <td th:text="${b.reviews}">0</td>
+                    <td><a th:href="${b.liveLink}" target="_blank" rel="noopener noreferrer">Live</a>
+                        <span th:if="${b.repoUrl != null and !b.repoUrl.isEmpty()}"> &middot; <a th:href="${b.repoLink}" target="_blank" rel="noopener noreferrer">Code</a></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card mb-4">
+                <div class="card-header">Add new task</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/tasks}" method="post">
+                        <div class="mb-3"><label class="form-label" for="title">Task title</label><input class="form-control" id="title" name="title" required maxlength="200"></div>
+                        <div class="mb-3"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="3"></textarea></div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label class="form-label" for="priority">Priority</label>
+                                <select class="form-select" id="priority" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+                            <div class="col-md-6 mb-3"><label class="form-label" for="assignedTo">Assign to</label>
+                                <select class="form-select" id="assignedTo" name="assignedTo"><option value="">Unassigned</option><option th:each="u : ${members}" th:value="${u.id}" th:text="${u.fullName}">Member</option></select></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" for="teamId">Team</label>
+                            <select class="form-select" id="teamId" name="teamId"><option value="">No team</option><option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}">Team</option></select></div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label class="form-label" for="startDate">Start</label><input class="form-control" type="date" id="startDate" name="startDate"></div>
+                            <div class="col-md-6 mb-3"><label class="form-label" for="deadline">Deadline</label><input class="form-control" type="date" id="deadline" name="deadline"></div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Create task</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Assign role</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/roles}" method="post">
+                        <div class="mb-3"><label class="form-label" for="userId">User</label>
+                            <select class="form-select" id="userId" name="userId" required><option value="">Choose a user</option>
+                                <option th:each="u : ${users}" th:if="${u.role != 'admin'}" th:value="${u.id}" th:text="${u.fullName + ' (' + u.role + ')'}">User</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="newRole">New role</label>
+                            <select class="form-select" id="newRole" name="newRole" required><option value="team_leader">Team Leader</option><option value="team_member">Team Member</option><option value="judge">Judge</option></select></div>
+                        <button type="submit" class="btn btn-primary w-100">Update role</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">All tasks</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Team</th><th>Due</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="8" class="text-center py-3">No tasks yet.</td></tr>
+                        <tr th:each="t : ${tasks}">
+                            <td th:text="${t.id}">1</td>
+                            <td><strong th:text="${t.title}">Title</strong></td>
+                            <td><span class="badge" th:classappend="${@ui.priorityClass(t.priority)}" th:text="${@ui.label(t.priority)}">HIGH</span></td>
+                            <td><span class="badge" th:classappend="${@ui.statusClass(t.status)}" th:text="${@ui.label(t.status)}">PENDING</span></td>
+                            <td th:text="${t.assignedTo != null} ? ${t.assignedTo.fullName} : 'Unassigned'">-</td>
+                            <td th:text="${t.team != null} ? ${t.team.name} : 'No team'">-</td>
+                            <td th:text="${t.deadline}">-</td>
+                            <td><form th:action="@{/admin/tasks/{id}/delete(id=${t.id})}" method="post"><button type="submit" class="btn btn-sm btn-danger">Delete</button></form></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

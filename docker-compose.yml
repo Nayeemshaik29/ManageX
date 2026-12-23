@@ -12,6 +12,7 @@ services:
   app:
     build: .
     ports: ["8095:8080"]
+    mem_limit: 512m
     depends_on:
       db: { condition: service_healthy }
     environment:

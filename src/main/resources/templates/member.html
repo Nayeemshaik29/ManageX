@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Team Member')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('Team Member Dashboard')}"></nav>
+<div class="container-fluid mt-4 mb-5">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Total tasks</h6><h1 class="display-4 mb-0" th:text="${total}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Completed</h6><h1 class="display-4 mb-0" th:text="${done}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">In progress</h6><h1 class="display-4 mb-0" th:text="${progress}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Pending</h6><h1 class="display-4 mb-0" th:text="${pending}">0</h1></div></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card mb-4" th:if="${!#lists.isEmpty(tasks)}">
+                <div class="card-header">Give feedback on a task</div>
+                <div class="card-body">
+                    <form th:action="@{/member/feedback}" method="post">
+                        <div class="mb-3"><label class="form-label" for="fTask">Task</label><select class="form-select" id="fTask" name="taskId" required><option value="">Choose a task</option><option th:each="t : ${tasks}" th:value="${t.id}" th:text="${t.title}">Task</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="fText">Feedback</label><textarea class="form-control" id="fText" name="feedbackText" rows="3" required></textarea></div>
+                        <button type="submit" class="btn btn-primary w-100">Send feedback</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Recent feedback</div>
+                <div class="card-body">
+                    <p class="text-muted mb-0" th:if="${#lists.isEmpty(feedback)}">No feedback yet.</p>
+                    <div class="mb-3" th:each="f : ${feedback}">
+                        <strong th:text="${f.task.title}">Task</strong>
+                        <div th:text="${f.text}">Text</div>
+                        <small class="text-muted" th:text="${f.givenBy != null} ? ${f.givenBy.fullName} : ''">By</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">My tasks</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead><tr><th>Title</th><th>Priority</th><th>Status</th><th>Team</th><th>Due</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="6" class="text-center py-3">No tasks assigned to you yet.</td></tr>
+                        <tr th:each="t : ${tasks}">
+                            <td><strong th:text="${t.title}">Title</strong><div class="text-muted" th:text="${t.description}"></div></td>
+                            <td><span class="badge" th:classappend="${@ui.priorityClass(t.priority)}" th:text="${@ui.label(t.priority)}">HIGH</span></td>
+                            <td><span class="badge" th:classappend="${@ui.statusClass(t.status)}" th:text="${@ui.label(t.status)}">PENDING</span></td>
+                            <td th:text="${t.team != null} ? ${t.team.name} : '-'">-</td>
+                            <td th:text="${t.deadline}">-</td>
+                            <td><form th:if="${t.status != 'completed'}" th:action="@{/member/tasks/{id}/complete(id=${t.id})}" method="post"><button type="submit" class="btn btn-sm btn-success">Mark complete</button></form></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

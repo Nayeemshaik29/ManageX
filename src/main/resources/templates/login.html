@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Login')}"></head>
+<body>
+<main class="auth">
+    <section class="auth-art">
+        <span class="eyebrow">Task management, by role</span>
+        <h1>Tasks that <em>finish</em>.</h1>
+        <p>One place for admins, team leaders and members to assign work, track deadlines and leave feedback.</p>
+        <div class="shape" aria-hidden="true"></div>
+    </section>
+    <section class="auth-form">
+        <div class="card animate-fade-in">
+            <div class="card-header">Sign in to ManageX</div>
+            <div class="card-body p-4">
+                <div class="alert alert-danger" role="alert" th:if="${param.error}">
+                    <span th:text="${param.error[0] == 'invalid_credentials'} ? 'Wrong username or password. Check both and try again.' : 'Something went wrong. Please try again.'"></span>
+                </div>
+                <div class="alert alert-success" role="alert" th:if="${param.message}"
+                     th:text="${param.message[0] == 'password_reset'} ? 'Password changed. Log in with your new password.' : 'You have been logged out.'"></div>
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Log in</button>
+                    <p class="text-center"><a th:href="@{/forgot}">Forgot your password?</a></p>
+                </form>
+                <p class="text-center mb-2"><a th:href="@{/leaderboard}">View the live leaderboard</a></p>
+                <p class="text-center mb-0">New here? <a th:href="@{/register}">Create an account</a></p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

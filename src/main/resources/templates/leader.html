@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Team Leader')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar('Team Leader Dashboard')}"></nav>
+<div class="container-fluid mt-4 mb-5">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">My teams</h6><h1 class="display-4 mb-0" th:text="${#lists.size(teams)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Total tasks</h6><h1 class="display-4 mb-0" th:text="${#lists.size(tasks)}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Completed</h6><h1 class="display-4 mb-0" th:text="${done}">0</h1></div></div></div>
+        <div class="col-md-3 mb-3"><div class="card text-white h-100"><div class="card-body"><h6 class="card-title text-uppercase">Pending</h6><h1 class="display-4 mb-0" th:text="${pending}">0</h1></div></div></div>
+    </div>
+
+    <h2 class="mb-3" th:if="${!#lists.isEmpty(cards)}">Project submissions</h2>
+    <div class="row">
+        <div class="col-lg-6 mb-4" th:each="c : ${cards}">
+            <div class="card h-100">
+                <div class="card-header" th:text="${c.team.name} + (${c.submission == null} ? ' (not submitted yet)' : '')">Team</div>
+                <div class="card-body">
+                    <form th:action="@{/leader/submissions}" method="post">
+                        <input type="hidden" name="teamId" th:value="${c.team.id}">
+                        <div class="mb-3"><label class="form-label" th:for="'pt' + ${c.team.id}">Project title</label><input class="form-control" th:id="'pt' + ${c.team.id}" name="title" maxlength="150" required th:value="${c.submission != null} ? ${c.submission.title}"></div>
+                        <div class="mb-3"><label class="form-label" th:for="'pd' + ${c.team.id}">What it does</label><textarea class="form-control" th:id="'pd' + ${c.team.id}" name="description" rows="3" th:text="${c.submission != null} ? ${c.submission.description}"></textarea></div>
+                        <div class="mb-3"><label class="form-label" th:for="'pl' + ${c.team.id}">Live link</label><input class="form-control" type="url" placeholder="https://" th:id="'pl' + ${c.team.id}" name="liveUrl" required th:value="${c.submission != null} ? ${c.submission.liveUrl}"></div>
+                        <div class="mb-3"><label class="form-label" th:for="'pr' + ${c.team.id}">Code repository (optional)</label><input class="form-control" type="url" placeholder="https://github.com/..." th:id="'pr' + ${c.team.id}" name="repoUrl" th:value="${c.submission != null} ? ${c.submission.repoUrl}"></div>
+                        <div class="mb-3"><label class="form-label" th:for="'pv' + ${c.team.id}">Demo video (optional)</label><input class="form-control" type="url" placeholder="https://" th:id="'pv' + ${c.team.id}" name="demoUrl" th:value="${c.submission != null} ? ${c.submission.demoUrl}"></div>
+                        <button type="submit" class="btn btn-success w-100" th:text="${c.submission == null} ? 'Submit project' : 'Update submission'">Submit</button>
+                    </form>
+                    <div th:if="${c.submission != null}">
+                        <hr>
+                        <h6>Judge feedback</h6>
+                        <p class="text-muted mb-0" th:if="${#lists.isEmpty(c.reviews)}">No reviews yet.</p>
+                        <p class="mb-2" th:each="r : ${c.reviews}"><strong th:text="${r.judge.fullName}">Judge</strong>: <span th:text="${r.total()} + '/40'">0/40</span><br><span class="text-muted" th:text="${r.comments}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card mb-4">
+                <div class="card-header">Create new team</div>
+                <div class="card-body">
+                    <form th:action="@{/leader/teams}" method="post">
+                        <div class="mb-3"><label class="form-label" for="teamName">Team name</label><input class="form-control" id="teamName" name="teamName" required maxlength="100"></div>
+                        <button type="submit" class="btn btn-primary w-100">Create team</button>
+                    </form>
+                    <hr>
+                    <h6>My teams</h6>
+                    <ul class="list-group">
+                        <li class="list-group-item" th:each="t : ${teams}">
+                            <strong th:text="${t.name}">Team</strong>
+                            <div class="text-muted" th:text="${t.size()} + ' people'">1 people</div>
+                            <div class="text-muted" th:if="${!t.members.isEmpty()}"><span th:each="m, it : ${t.members}" th:text="${m.fullName} + (${it.last} ? '' : ', ')"></span></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card mb-4" th:if="${!#lists.isEmpty(teams)}">
+                <div class="card-header">Add a member</div>
+                <div class="card-body">
+                    <form th:action="@{/leader/teams/members}" method="post">
+                        <div class="mb-3"><label class="form-label" for="mTeam">Team</label><select class="form-select" id="mTeam" name="teamId" required><option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}">Team</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="mUser">Member</label><select class="form-select" id="mUser" name="memberId" required><option value="">Choose a member</option><option th:each="u : ${members}" th:value="${u.id}" th:text="${u.fullName}">Member</option></select></div>
+                        <button type="submit" class="btn btn-success w-100">Add member</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card" th:if="${!#lists.isEmpty(tasks)}">
+                <div class="card-header">Give feedback</div>
+                <div class="card-body">
+                    <form th:action="@{/leader/feedback}" method="post">
+                        <div class="mb-3"><label class="form-label" for="fTask">Task</label><select class="form-select" id="fTask" name="taskId" required><option value="">Choose a task</option><option th:each="t : ${tasks}" th:value="${t.id}" th:text="${t.title}">Task</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="fText">Feedback</label><textarea class="form-control" id="fText" name="feedbackText" rows="3" required></textarea></div>
+                        <button type="submit" class="btn btn-primary w-100">Send feedback</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">Team tasks and progress</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead><tr><th>Title</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Dates</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="5" class="text-center py-3">No tasks for your teams yet. The admin assigns tasks to a team.</td></tr>
+                        <tr th:each="t : ${tasks}">
+                            <td><strong th:text="${t.title}">Title</strong></td>
+                            <td>
+                                <form th:action="@{/leader/tasks/{id}/priority(id=${t.id})}" method="post" class="d-flex gap-2">
+                                    <select class="form-select form-select-sm" name="priority" aria-label="Priority">
+                                        <option th:each="p : ${ {'low','medium','high','critical'} }" th:value="${p}" th:text="${@ui.label(p)}" th:selected="${p == t.priority}">P</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm">Set</button>
+                                </form>
+                            </td>
+                            <td><span class="badge" th:classappend="${@ui.statusClass(t.status)}" th:text="${@ui.label(t.status)}">PENDING</span></td>
+                            <td th:text="${t.assignedTo != null} ? ${t.assignedTo.fullName} : 'Unassigned'">-</td>
+                            <td>
+                                <form th:action="@{/leader/tasks/{id}/dates(id=${t.id})}" method="post" class="d-flex flex-wrap gap-2">
+                                    <input type="date" class="form-control form-control-sm" name="startDate" th:value="${t.startDate}" required aria-label="Start date">
+                                    <input type="date" class="form-control form-control-sm" name="deadline" th:value="${t.deadline}" required aria-label="Deadline">
+                                    <button type="submit" class="btn btn-sm">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

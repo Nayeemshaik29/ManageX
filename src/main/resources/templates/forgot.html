@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Forgot password')}"></head>
+<body>
+<main class="auth">
+    <section class="auth-art">
+        <span class="eyebrow">Reset your password</span>
+        <h1>Locked <em>out</em>?</h1>
+        <p>Enter the email on your account and we will send a 6-digit code.</p>
+        <div class="shape" aria-hidden="true"></div>
+    </section>
+    <section class="auth-form">
+        <div class="card animate-fade-in">
+            <div class="card-header">Forgot password</div>
+            <div class="card-body p-4">
+                <div class="alert alert-danger" role="alert" th:if="${param.error}"
+                     th:text="${param.error[0] == 'invalid_email'} ? 'Enter a valid email address.' : (${param.error[0] == 'code_expired'} ? 'That code expired or was used up. Ask for a new one.' : 'Start again by entering your email.')"></div>
+                <form th:action="@{/forgot}" method="post">
+                    <div class="mb-4"><label for="email" class="form-label">Account email</label><input type="email" class="form-control" id="email" name="email" required autofocus></div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Email me a code</button>
+                </form>
+                <p class="text-center mb-0"><a th:href="@{/login}">Back to log in</a></p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

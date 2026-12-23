@@ -22,3 +22,9 @@ Local test: `docker compose up --build` then open http://localhost:8095 (admin /
 The reset code is sent over SMTP. Add these env vars in Render (Brevo free SMTP or a Gmail app password both work):
 `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
 Without them, codes are only printed in the server log (fine for local testing, not for friends).
+
+## Notes for the Spring Boot version
+- Health check path: `/actuator/health` (already set in `render.yaml`).
+- The environment variable names did not change in the migration, so existing Render settings keep working.
+- Old `.jsp` addresses (for example `/leaderboard.jsp`) redirect to the new ones.
+- Tables are created with `CREATE TABLE IF NOT EXISTS` on startup; existing data is not touched.

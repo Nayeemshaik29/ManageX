@@ -80,3 +80,4 @@ CREATE TABLE IF NOT EXISTS evaluations (
     FOREIGN KEY (submission_id) REFERENCES submissions(submission_id) ON DELETE CASCADE,
     FOREIGN KEY (judge_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
+ALTER TABLE users MODIFY role ENUM('admin','team_leader','team_member','judge') NOT NULL DEFAULT 'team_member';

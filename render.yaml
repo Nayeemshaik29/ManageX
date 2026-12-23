@@ -4,7 +4,7 @@ services:
     name: managex
     runtime: docker
     plan: free
-    healthCheckPath: /login.jsp
+    healthCheckPath: /actuator/health
     envVars:
       - key: DB_URL
         sync: false        # jdbc:mysql://<host>:4000/task_management_db?sslMode=VERIFY_IDENTITY

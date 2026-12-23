@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Leaderboard')}"></head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container-fluid">
+    <span class="navbar-brand fw-bold">Hackathon Leaderboard</span>
+    <a th:href="@{/login}" class="btn btn-sm">Log in</a>
+</div></nav>
+<div class="container mt-4 mb-5">
+    <div class="card">
+        <div class="card-header">Ranked by average judge score (out of 40)</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Rank</th><th>Team</th><th>Project</th><th>Score</th><th>Reviews</th><th></th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(board)}"><td colspan="6" class="text-center py-4">No projects submitted yet.</td></tr>
+                <tr th:each="s, it : ${board}">
+                    <td><strong th:text="${s.reviews > 0} ? ${it.count} : '-'">1</strong></td>
+                    <td th:text="${s.teamName}">Team</td>
+                    <td th:text="${s.title}">Project</td>
+                    <td><strong th:text="${s.reviews > 0} ? ${@ui.score(s.avg)} : 'Not scored'">0</strong></td>
+                    <td th:text="${s.reviews}">0</td>
+                    <td><a th:href="${s.liveLink}" target="_blank" rel="noopener noreferrer">Live project</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

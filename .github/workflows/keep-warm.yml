@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Ping pages
         run: |
-          for p in login.jsp leaderboard.jsp register.jsp css/theme.css; do
+          for p in login leaderboard register css/theme.css; do
             curl -fsS --max-time 90 -o /dev/null -w "$p %{http_code} %{time_total}s\n" "https://managex-o8yt.onrender.com/$p" || echo "$p failed"
           done

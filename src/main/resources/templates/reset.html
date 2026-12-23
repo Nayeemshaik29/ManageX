@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Enter code')}"></head>
+<body>
+<main class="auth">
+    <section class="auth-art">
+        <span class="eyebrow">Check your email</span>
+        <h1>Almost <em>in</em>.</h1>
+        <p>Type the code from the email and choose a new password.</p>
+        <div class="shape" aria-hidden="true"></div>
+    </section>
+    <section class="auth-form">
+        <div class="card animate-fade-in">
+            <div class="card-header">Enter code</div>
+            <div class="card-body p-4">
+                <div class="alert alert-success" role="alert" th:if="${param.sent}">If that email has an account, a 6-digit code is on its way. It works for 10 minutes.</div>
+                <div class="alert alert-danger" role="alert" th:if="${param.error}"
+                     th:text="${param.error[0] == 'wrong_code'} ? 'That code is not right. Check the email and try again.' : (${param.error[0] == 'short_password'} ? 'Use a password with at least 6 characters.' : 'Something went wrong. Please try again.')"></div>
+                <form th:action="@{/reset}" method="post">
+                    <div class="mb-3"><label for="otp" class="form-label">6-digit code</label><input type="text" class="form-control" id="otp" name="otp" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus></div>
+                    <div class="mb-4"><label for="newPassword" class="form-label">New password</label><input type="password" class="form-control" id="newPassword" name="newPassword" required minlength="6" autocomplete="new-password"></div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Set new password</button>
+                </form>
+                <p class="text-center mb-0"><a th:href="@{/forgot}">Send a new code</a> &middot; <a th:href="@{/login}">Log in</a></p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
