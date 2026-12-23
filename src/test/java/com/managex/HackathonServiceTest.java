@@ -88,4 +88,22 @@ class HackathonServiceTest {
         assertFalse(hackathon.submit(t, l, "Bad", "d", "https://ok.example", "ftp://x", ""));
         assertTrue(hackathon.submit(t, l, "Good", "d", "https://ok.example", "https://github.com/x/y", ""));
     }
+
+    @Test
+    void cachedLeaderboardIsRefreshedAsSoonAsAScoreChanges() {
+        Integer l = user("lead8", Role.LEADER), j = user("judge5", Role.JUDGE);
+        teams.create("Cachey", l);
+        Integer t = teams.ledBy(l).get(0).getId();
+        hackathon.submit(t, l, "Cache project", "d", "https://c.example", "", "");
+        Integer s = hackathon.forTeam(t).orElseThrow().id();
+
+        var before = hackathon.leaderboard().stream().filter(v -> v.teamName().equals("Cachey")).findFirst().orElseThrow();
+        assertEquals(0, before.reviews());
+        assertSame(hackathon.leaderboard(), hackathon.leaderboard());   // second call comes from the cache
+
+        hackathon.review(s, j, 8, 8, 8, 8, "");
+        var after = hackathon.leaderboard().stream().filter(v -> v.teamName().equals("Cachey")).findFirst().orElseThrow();
+        assertEquals(1, after.reviews());
+        assertEquals(32.0, after.avg(), 0.001);
+    }
 }

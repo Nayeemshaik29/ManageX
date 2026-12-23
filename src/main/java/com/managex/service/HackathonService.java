@@ -3,6 +3,9 @@ package com.managex.service;
 import com.managex.domain.*;
 import com.managex.repo.*;
 import java.util.*;
+import java.util.stream.Collectors;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +44,7 @@ public class HackathonService {
         return l.startsWith("https://") || l.startsWith("http://");
     }
 
+    @CacheEvict(cacheNames = "leaderboard", allEntries = true)
     @Transactional
     public boolean submit(Integer teamId, Integer leaderId, String title, String description,
                           String liveUrl, String repoUrl, String demoUrl) {
@@ -63,6 +67,7 @@ public class HackathonService {
     }
 
     /** One review per judge per submission; scoring again updates the old one. Each score is 1 to 10. */
+    @CacheEvict(cacheNames = "leaderboard", allEntries = true)
     @Transactional
     public boolean review(Integer submissionId, Integer judgeId, int innovation, int technical, int design,
                           int impact, String comments) {
@@ -84,9 +89,12 @@ public class HackathonService {
     /** All submissions, newest first. judgeId is the viewing judge (or null). */
     @Transactional(readOnly = true)
     public List<SubmissionView> list(Integer judgeId) {
+        // two queries in total (submissions, evaluations) instead of one per submission
+        Map<Integer, List<Evaluation>> byId = evaluations.findAll().stream()
+                .collect(Collectors.groupingBy(e -> e.getSubmission().getId()));
         List<SubmissionView> out = new ArrayList<>();
         for (Submission s : submissions.findAll()) {
-            List<Evaluation> evs = evaluations.findBySubmissionIdOrderById(s.getId());
+            List<Evaluation> evs = byId.getOrDefault(s.getId(), List.of());
             double avg = evs.stream().mapToInt(Evaluation::total).average().orElse(0);
             Evaluation mine = judgeId == null ? null
                     : evs.stream().filter(e -> e.getJudge().getId().equals(judgeId)).findFirst().orElse(null);
@@ -99,13 +107,14 @@ public class HackathonService {
         return out;
     }
 
-    /** Ranked by average judge score; unreviewed projects last. */
+    /** Ranked by average judge score; unreviewed projects last. Cached; cleared when a project or score changes. */
+    @Cacheable("leaderboard")
     public List<SubmissionView> leaderboard() {
         List<SubmissionView> list = list(null);
         list.sort(Comparator.<SubmissionView>comparingInt(s -> s.reviews() > 0 ? 0 : 1)
                 .thenComparing(Comparator.comparingDouble(SubmissionView::avg).reversed())
                 .thenComparing(SubmissionView::teamName, Comparator.nullsLast(Comparator.naturalOrder())));
-        return list;
+        return List.copyOf(list);
     }
 
     public Optional<SubmissionView> forTeam(Integer teamId) {
