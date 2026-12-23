@@ -2,7 +2,7 @@
 
 1. **Database** — create a free TiDB Cloud Serverless cluster (MySQL-compatible, TLS required).
    Create a database `task_management_db` and copy host, port (4000), user, password.
-2. **Render** — New > Web Service > connect this repo/branch > Runtime: Docker > Free plan.
+2. **Render** — New > Blueprint > connect this repo (it reads `render.yaml`), or New > Web Service > Docker > Free plan, then set these environment variables:
    Environment variables:
 
    | Name | Value |

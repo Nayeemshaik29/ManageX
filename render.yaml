@@ -1,0 +1,28 @@
+# Render Blueprint: New > Blueprint > pick this repo. Render asks for the values marked sync:false.
+services:
+  - type: web
+    name: managex
+    runtime: docker
+    plan: free
+    healthCheckPath: /login.jsp
+    envVars:
+      - key: DB_URL
+        sync: false        # jdbc:mysql://<host>:4000/task_management_db?sslMode=VERIFY_IDENTITY
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false        # choose a strong password, 8+ characters
+      - key: SMTP_HOST
+        sync: false        # optional: for forgot-password emails
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
