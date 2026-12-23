@@ -52,6 +52,10 @@ public class StartupListener implements ServletContextListener {
                     st.execute(stmt);
                 }
             }
+            // Older databases only knew three roles; add 'judge' (safe to repeat).
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE users MODIFY role ENUM('admin','team_leader','team_member','judge') NOT NULL DEFAULT 'team_member'");
+            }
         }
     }
 

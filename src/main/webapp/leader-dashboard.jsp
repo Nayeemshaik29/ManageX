@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.*, daos.TaskDAO, daos.TeamDAO, daos.UserDAO, models.Task, models.Team, models.User" %>
+<%@ page import="java.util.*, daos.TaskDAO, daos.TeamDAO, daos.UserDAO, daos.HackathonDAO, models.Task, models.Team, models.User" %>
 
 <%
     if (session.getAttribute("user") == null || !"team_leader".equals(session.getAttribute("role"))) {
@@ -105,6 +105,39 @@
             </div>
         </div>
         
+        <% HackathonDAO hdao = new HackathonDAO(); %>
+        <% if (!myTeams.isEmpty()) { %>
+        <h2 class="mb-3">Project submissions</h2>
+        <div class="row">
+            <% for (Team team : myTeams) { HackathonDAO.Sub sub = hdao.findByTeam(team.getTeamId()); %>
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header"><%= util.Html.esc(team.getTeamName()) %><%= sub == null ? " (not submitted yet)" : "" %></div>
+                    <div class="card-body">
+                        <form action="submission" method="post">
+                            <input type="hidden" name="teamId" value="<%= team.getTeamId() %>">
+                            <div class="mb-3"><label class="form-label" for="pt<%= team.getTeamId() %>">Project title</label><input class="form-control" id="pt<%= team.getTeamId() %>" name="title" maxlength="150" required value="<%= sub == null ? "" : util.Html.esc(sub.title) %>"></div>
+                            <div class="mb-3"><label class="form-label" for="pd<%= team.getTeamId() %>">What it does</label><textarea class="form-control" id="pd<%= team.getTeamId() %>" name="description" rows="3"><%= sub == null ? "" : util.Html.esc(sub.description) %></textarea></div>
+                            <div class="mb-3"><label class="form-label" for="pl<%= team.getTeamId() %>">Live link</label><input class="form-control" id="pl<%= team.getTeamId() %>" name="liveUrl" type="url" placeholder="https://" required value="<%= sub == null ? "" : util.Html.esc(sub.liveUrl) %>"></div>
+                            <div class="mb-3"><label class="form-label" for="pr<%= team.getTeamId() %>">Code repository (optional)</label><input class="form-control" id="pr<%= team.getTeamId() %>" name="repoUrl" type="url" placeholder="https://github.com/..." value="<%= sub == null ? "" : util.Html.esc(sub.repoUrl) %>"></div>
+                            <div class="mb-3"><label class="form-label" for="pv<%= team.getTeamId() %>">Demo video (optional)</label><input class="form-control" id="pv<%= team.getTeamId() %>" name="demoUrl" type="url" placeholder="https://" value="<%= sub == null ? "" : util.Html.esc(sub.demoUrl) %>"></div>
+                            <button type="submit" class="btn btn-success w-100"><%= sub == null ? "Submit project" : "Update submission" %></button>
+                        </form>
+                        <% if (sub != null) { List<HackathonDAO.Review> revs = hdao.reviewsFor(sub.id); %>
+                            <hr>
+                            <h6>Judge feedback</h6>
+                            <% if (revs.isEmpty()) { %><p class="text-muted mb-0">No reviews yet.</p><% } %>
+                            <% for (HackathonDAO.Review r : revs) { %>
+                                <p class="mb-2"><strong><%= util.Html.esc(r.judgeName) %></strong>: <%= r.total() %>/40<br><span class="text-muted"><%= util.Html.esc(r.comments) %></span></p>
+                            <% } %>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        </div>
+        <% } %>
+
         <div class="row">
             <!-- Create Team Form -->
             <div class="col-md-6 mb-4">

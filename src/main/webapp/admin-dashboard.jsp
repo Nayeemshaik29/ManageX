@@ -13,6 +13,8 @@
     List<User> allUsers = userDAO.getAllUsers();
     List<User> teamMembers = userDAO.getUsersByRole("team_member");
     List<Team> allTeams = teamDAO.getAllTeams();
+    List<HackathonDAO.Sub> board = new HackathonDAO().leaderboard();
+    int boardRank = 0;
 %>
 <!DOCTYPE html>
 <html>
@@ -81,6 +83,31 @@
                         <h2><%= util.Html.esc((teamMembers.size())) %></h2>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Hackathon leaderboard</span>
+                <span><a href="judge-dashboard.jsp" class="btn btn-sm">Review projects</a> <a href="leaderboard.jsp" class="btn btn-sm" target="_blank" rel="noopener">Public page</a></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Rank</th><th>Team</th><th>Project</th><th>Avg score /40</th><th>Reviews</th><th>Links</th></tr></thead>
+                    <tbody>
+                    <% if (board.isEmpty()) { %><tr><td colspan="6" class="text-center py-3">No submissions yet. Team leaders submit from their dashboard.</td></tr><% } %>
+                    <% for (HackathonDAO.Sub b : board) { boolean scored = b.reviews > 0; if (scored) boardRank++; %>
+                        <tr>
+                            <td><strong><%= scored ? String.valueOf(boardRank) : "-" %></strong></td>
+                            <td><%= util.Html.esc(b.teamName) %></td>
+                            <td><%= util.Html.esc(b.title) %></td>
+                            <td><%= scored ? String.format("%.1f", b.avg) : "Not scored" %></td>
+                            <td><%= b.reviews %></td>
+                            <td><a href="<%= util.Html.url(b.liveUrl) %>" target="_blank" rel="noopener noreferrer">Live</a><% if (b.repoUrl != null && !b.repoUrl.isEmpty()) { %> &middot; <a href="<%= util.Html.url(b.repoUrl) %>" target="_blank" rel="noopener noreferrer">Code</a><% } %></td>
+                        </tr>
+                    <% } %>
+                    </tbody>
+                </table>
             </div>
         </div>
 
@@ -171,6 +198,7 @@
                                 <select class="form-select" name="newRole" required>
                                     <option value="team_leader">Team Leader</option>
                                     <option value="team_member">Team Member</option>
+                                    <option value="judge">Judge</option>
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-success w-100">Assign Role</button>

@@ -48,6 +48,7 @@
                         <button type="submit" class="btn btn-primary w-100 mb-3">Log in</button>
                         <p class="text-center"><a href="forgot.jsp">Forgot your password?</a></p>
                     </form>
+                    <p class="text-center mb-2"><a href="leaderboard.jsp">View the live leaderboard</a></p>
                     <p class="text-center mb-0">New here? <a href="register.jsp">Create an account</a></p>
                 </div>
             </div>

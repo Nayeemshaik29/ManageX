@@ -54,3 +54,29 @@ CREATE TABLE IF NOT EXISTS password_resets (
     expires_at DATETIME NOT NULL,
     attempts INT NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS submissions (
+    submission_id INT PRIMARY KEY AUTO_INCREMENT,
+    team_id INT NOT NULL UNIQUE,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    live_url VARCHAR(500),
+    repo_url VARCHAR(500),
+    demo_url VARCHAR(500),
+    submitted_by INT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (team_id) REFERENCES teams(team_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS evaluations (
+    evaluation_id INT PRIMARY KEY AUTO_INCREMENT,
+    submission_id INT NOT NULL,
+    judge_id INT NOT NULL,
+    innovation TINYINT NOT NULL,
+    technical TINYINT NOT NULL,
+    design TINYINT NOT NULL,
+    impact TINYINT NOT NULL,
+    comments TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY one_review_per_judge (submission_id, judge_id),
+    FOREIGN KEY (submission_id) REFERENCES submissions(submission_id) ON DELETE CASCADE,
+    FOREIGN KEY (judge_id) REFERENCES users(user_id) ON DELETE CASCADE
+);

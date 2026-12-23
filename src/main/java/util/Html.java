@@ -20,4 +20,11 @@ public final class Html {
         }
         return sb.toString();
     }
+
+    /** Returns the URL only if it is a plain http(s) link, otherwise "#". */
+    public static String url(Object o) {
+        String s = o == null ? "" : String.valueOf(o).trim();
+        String l = s.toLowerCase();
+        return (l.startsWith("https://") || l.startsWith("http://")) ? esc(s) : "#";
+    }
 }

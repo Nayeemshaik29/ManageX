@@ -43,6 +43,9 @@ public class LoginServlet extends HttpServlet {
                 case "team_leader":
                     response.sendRedirect("leader-dashboard.jsp");
                     break;
+                case "judge":
+                    response.sendRedirect("judge-dashboard.jsp");
+                    break;
                 case "team_member":
                     response.sendRedirect("member-dashboard.jsp");
                     break;
