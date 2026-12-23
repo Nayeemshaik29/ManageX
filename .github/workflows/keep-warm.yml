@@ -1,0 +1,16 @@
+# Render's free plan sleeps after ~15 minutes without traffic, which makes the next visit take a minute.
+# This pings the site every 10 minutes so it stays awake and the pages stay compiled.
+name: keep-warm
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping pages
+        run: |
+          for p in login.jsp leaderboard.jsp register.jsp css/theme.css; do
+            curl -fsS --max-time 90 -o /dev/null -w "$p %{http_code} %{time_total}s\n" "https://managex-o8yt.onrender.com/$p" || echo "$p failed"
+          done
