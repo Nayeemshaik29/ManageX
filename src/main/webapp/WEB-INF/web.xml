@@ -28,15 +28,4 @@
         <location>/login.jsp</location>
     </error-page>
     
-    <!-- Admin Servlet Mapping -->
-    <servlet>
-        <servlet-name>AdminServlet</servlet-name>
-        <servlet-class>servlets.AdminServlet</servlet-class>
-    </servlet>
-
-    <servlet-mapping>
-        <servlet-name>AdminServlet</servlet-name>
-        <url-pattern>/admin</url-pattern>
-    </servlet-mapping>
-    
 </web-app>

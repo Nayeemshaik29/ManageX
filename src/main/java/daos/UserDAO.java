@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import models.User;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class UserDAO {
     
@@ -15,7 +16,7 @@ public class UserDAO {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user.getUsername());
-            pstmt.setString(2, user.getPassword());  // ⚠ plain text (change later to hashed)
+            pstmt.setString(2, BCrypt.hashpw(user.getPassword(), BCrypt.gensalt(10)));
             pstmt.setString(3, user.getFullName());
             pstmt.setString(4, user.getRole());
             pstmt.setString(5, user.getEmail());
@@ -31,20 +32,22 @@ public class UserDAO {
         return false;
     }
 
-    // Authenticate user login
+    // Authenticate user login (passwords are stored as BCrypt hashes)
     public User authenticate(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT * FROM users WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
             pstmt.setString(1, username);
-            pstmt.setString(2, password);
             ResultSet rs = pstmt.executeQuery();
-
             if (rs.next()) {
-                return extractUser(rs);
+                String hash = rs.getString("password");
+                if (hash != null && hash.startsWith("$2") && BCrypt.checkpw(password, hash)) {
+                    User u = extractUser(rs);
+                    u.setPassword(null);
+                    return u;
+                }
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
