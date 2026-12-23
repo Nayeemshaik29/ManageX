@@ -1,5 +1,14 @@
 # ManageX
 
+**Live demo: https://managex-o8yt.onrender.com** &nbsp;|&nbsp; [Public leaderboard](https://managex-o8yt.onrender.com/leaderboard)
+
+> Hosted on Render's free plan with a TiDB Cloud (MySQL-compatible) database. A keep-warm job pings it every 10 minutes, but if it has been idle the first load can take up to a minute. Create an account on the register page to try the team leader or team member view. Admin and judge accounts are created by the admin.
+
+<p align="center">
+  <img src="docs/screenshots/login.jpg" alt="ManageX login page" width="48%">
+  <img src="docs/screenshots/leaderboard.jpg" alt="ManageX public hackathon leaderboard" width="48%">
+</p>
+
 A role-based task management app that doubles as a **hackathon review platform**: teams register and add members, work through tasks, submit their project with a **live link**, and judges score it on a leaderboard.
 
 Built with **Spring Boot 4, Spring Security, Spring Data JPA, Thymeleaf and MySQL**. Migrated from a Servlet/JSP application.
